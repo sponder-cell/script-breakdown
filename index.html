@@ -9,44 +9,93 @@
 <body>
   <div class="container">
     <h1>Scene Breakdown</h1>
-    <form id="sceneForm">
-      <textarea id="sceneInput" placeholder="Paste your scene here..." rows="6"></textarea>
-      <button type="submit">Break Down Scene</button>
-    </form>
-    <pre id="result"></pre>
+    <p class="subtitle">Paste a short scene below and get a quick breakdown.</p>
+    <textarea id="sceneInput" placeholder="Paste your scene here..." rows="6"></textarea>
+    <button id="breakBtn">Break Down Scene</button>
+
+    <div id="cardsContainer" class="cards-container">
+      <div class="card">
+        <h2>Characters</h2>
+        <ul id="charactersList"></ul>
+      </div>
+      <div class="card">
+        <h2>Props</h2>
+        <ul id="propsList"></ul>
+      </div>
+      <div class="card">
+        <h2>Locations</h2>
+        <ul id="locationsList"></ul>
+      </div>
+      <div class="card">
+        <h2>Actions</h2>
+        <ul id="actionsList"></ul>
+      </div>
+      <div class="card">
+        <h2>Time of Day</h2>
+        <ul id="timeList"></ul>
+      </div>
+    </div>
   </div>
+
   <script>
-    // script.js
-const form = document.getElementById("sceneForm");
-const textarea = document.getElementById("sceneInput");
-const output = document.getElementById("result");
+    const sceneInput = document.getElementById("sceneInput");
+const breakBtn = document.getElementById("breakBtn");
 
-form.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const script = textarea.value.trim();
-  if (!script) return alert("Please enter a scene.");
+const charactersListEl = document.getElementById("charactersList");
+const propsListEl = document.getElementById("propsList");
+const locationsListEl = document.getElementById("locationsList");
+const actionsListEl = document.getElementById("actionsList");
+const timeListEl = document.getElementById("timeList");
 
-  output.textContent = "Analyzing...";
+// Basic lists for props, locations, time keywords
+const propsList = ["suitcase","phone","keys","bag","letter","book","gun","cup"];
+const locationsList = ["room","park","street","office","house","kitchen","garden"];
+const timeKeywords = ["morning","afternoon","evening","night"];
 
-  try {
-    const res = await fetch("/api/breakdown", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ script })
-    });
+breakBtn.addEventListener("click", () => {
+  const text = sceneInput.value.trim();
+  if (!text) return alert("Please enter a scene.");
 
-    const data = await res.json();
+  // Characters: Capitalized words at start of sentences
+  const characters = Array.from(new Set(
+    text.match(/(?:^|\.\s+)([A-Z][a-z]+)/g)?.map(s => s.trim()) || []
+  ));
 
-    if (data.error) {
-      output.textContent = `Error: ${data.error}`;
-    } else {
-      output.textContent = JSON.stringify(data, null, 2);
-    }
-  } catch (err) {
-    console.error("Frontend error:", err);
-    output.textContent = "Failed to analyze scene.";
-  }
+  // Props
+  const props = propsList.filter(p => text.toLowerCase().includes(p));
+
+  // Locations
+  const locations = locationsList.filter(l => text.toLowerCase().includes(l));
+
+  // Actions: simple verbs
+  const actionMatches = text.match(/\b\w+(ing|ed)\b/g) || [];
+  const actions = Array.from(new Set(actionMatches));
+
+  // Time of Day
+  const timeOfDay = timeKeywords.filter(t => text.toLowerCase().includes(t));
+
+  // Fill the cards
+  fillCard(charactersListEl, characters);
+  fillCard(propsListEl, props);
+  fillCard(locationsListEl, locations);
+  fillCard(actionsListEl, actions);
+  fillCard(timeListEl, timeOfDay);
 });
+
+function fillCard(container, items) {
+  container.innerHTML = ""; // clear previous
+  if (items.length === 0) {
+    const li = document.createElement("li");
+    li.textContent = "None detected";
+    container.appendChild(li);
+    return;
+  }
+  items.forEach(item => {
+    const li = document.createElement("li");
+    li.textContent = item;
+    container.appendChild(li);
+  });
+}
 
   </script>
 </body>
