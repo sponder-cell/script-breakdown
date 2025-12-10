@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scene Breakdown Tool</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Scene Breakdown</h1>
+    <form id="sceneForm">
+      <textarea id="sceneInput" placeholder="Paste your scene here..." rows="6"></textarea>
+      <button type="submit">Break Down Scene</button>
+    </form>
+    <pre id="result"></pre>
+  </div>
+  <script>
+    // script.js
+const form = document.getElementById("sceneForm");
+const textarea = document.getElementById("sceneInput");
+const output = document.getElementById("result");
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const script = textarea.value.trim();
+  if (!script) return alert("Please enter a scene.");
+
+  output.textContent = "Analyzing...";
+
+  try {
+    const res = await fetch("/api/breakdown", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ script })
+    });
+
+    const data = await res.json();
+
+    if (data.error) {
+      output.textContent = `Error: ${data.error}`;
+    } else {
+      output.textContent = JSON.stringify(data, null, 2);
+    }
+  } catch (err) {
+    console.error("Frontend error:", err);
+    output.textContent = "Failed to analyze scene.";
+  }
+});
+
+  </script>
+</body>
+</html>
